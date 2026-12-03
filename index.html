@@ -1,0 +1,1128 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Purulia Trip Expense Tracker</title>
+<style>
+:root {
+  --primary:#2563eb;
+  --primary-dark:#1d4ed8;
+  --bg:#f3f6fb;
+  --card:#ffffff;
+  --text:#172033;
+  --muted:#68758a;
+  --border:#e5eaf2;
+  --green:#16a34a;
+  --red:#dc2626;
+}
+* {box-sizing:border-box}
+body {
+  margin:0;
+  font-family:Arial,Helvetica,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+}
+button,input,select {font:inherit}
+button {cursor:pointer}
+.layout {display:flex;min-height:100vh}
+.sidebar {
+  width:250px;
+  background:#111827;
+  color:white;
+  padding:22px 15px;
+  position:fixed;
+  top:0;bottom:0;left:0;
+  z-index:20;
+  transition:transform .25s;
+}
+.brand {
+  font-size:21px;
+  font-weight:800;
+  padding:8px 12px 25px;
+}
+.brand small {
+  display:block;
+  font-size:11px;
+  color:#9ca3af;
+  font-weight:normal;
+  margin-top:6px;
+}
+.nav-label {
+  color:#9ca3af;
+  font-size:11px;
+  text-transform:uppercase;
+  letter-spacing:1px;
+  padding:15px 12px 8px;
+}
+.nav-btn {
+  width:100%;
+  padding:13px 14px;
+  border:0;
+  background:transparent;
+  color:#cbd5e1;
+  text-align:left;
+  border-radius:9px;
+  margin:3px 0;
+  display:flex;
+  gap:12px;
+  align-items:center;
+  font-size:14px;
+}
+.nav-btn:hover,.nav-btn.active {
+  background:#263449;
+  color:white;
+}
+.nav-btn.active {border-left:3px solid #60a5fa}
+.sidebar-footer {
+  position:absolute;
+  bottom:20px;
+  left:20px;
+  right:20px;
+  color:#9ca3af;
+  font-size:12px;
+  line-height:1.6;
+}
+.main {
+  margin-left:250px;
+  width:calc(100% - 250px);
+  padding:25px 30px 50px;
+}
+.topbar {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:25px;
+  gap:12px;
+}
+.topbar h1 {font-size:24px;margin:0}
+.topbar p {color:var(--muted);margin:6px 0 0;font-size:13px}
+.menu-btn {
+  display:none;
+  background:white;
+  border:1px solid var(--border);
+  padding:9px 12px;
+  border-radius:8px;
+}
+.page {display:none}
+.page.active {display:block}
+.cards {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:16px;
+  margin-bottom:22px;
+}
+.card {
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:13px;
+  padding:20px;
+  box-shadow:0 2px 8px rgba(20,35,60,.035);
+}
+.stat-icon {
+  width:39px;height:39px;
+  display:flex;align-items:center;justify-content:center;
+  background:#eff6ff;
+  border-radius:10px;
+  font-size:19px;
+  margin-bottom:14px;
+}
+.stat-value {font-size:25px;font-weight:800;margin:0 0 5px}
+.stat-label {font-size:13px;color:var(--muted)}
+.section-title {
+  font-size:17px;
+  margin:0 0 17px;
+}
+.grid-two {
+  display:grid;
+  grid-template-columns:1.2fr .8fr;
+  gap:18px;
+}
+.progress {
+  height:10px;background:#e8edf5;border-radius:20px;
+  overflow:hidden;margin:14px 0 8px;
+}
+.progress-bar {
+  height:100%;width:0;background:var(--primary);
+  border-radius:20px;transition:width .3s;
+}
+.muted {color:var(--muted);font-size:13px}
+.form-grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:15px;
+}
+.field {margin-bottom:15px}
+.field label {
+  display:block;font-size:13px;font-weight:700;
+  margin-bottom:7px;
+}
+.field input,.field select {
+  width:100%;padding:12px;
+  border:1px solid var(--border);
+  border-radius:8px;background:white;
+  outline:none;
+}
+.field input:focus,.field select:focus {
+  border-color:var(--primary);
+  box-shadow:0 0 0 3px #2563eb18;
+}
+.btn {
+  border:0;border-radius:8px;
+  padding:11px 16px;
+  background:var(--primary);
+  color:white;font-weight:700;
+}
+.btn:hover {background:var(--primary-dark)}
+.btn-secondary {
+  background:#e8eef8;color:#24334c;
+}
+.btn-secondary:hover {background:#dbe5f4}
+.btn-danger {background:#fee2e2;color:#991b1b}
+.btn-danger:hover {background:#fecaca}
+.btn-green {background:#16a34a}
+.btn-green:hover {background:#15803d}
+.btn-small {padding:7px 10px;font-size:12px}
+.table-wrap {overflow-x:auto}
+table {width:100%;border-collapse:collapse;font-size:13px}
+th,td {
+  padding:13px 11px;
+  text-align:left;
+  border-bottom:1px solid var(--border);
+  white-space:nowrap;
+}
+th {color:var(--muted);font-weight:700;background:#f8fafc}
+.empty {
+  padding:25px;text-align:center;color:var(--muted);
+  font-size:13px;
+}
+.member-card {
+  display:flex;justify-content:space-between;
+  align-items:center;gap:12px;
+  padding:14px 0;border-bottom:1px solid var(--border);
+}
+.member-card:last-child {border:0}
+.member-name {font-weight:700}
+.member-upi {font-size:12px;color:var(--muted);margin-top:5px}
+.balance-positive {color:var(--green);font-weight:700}
+.balance-negative {color:var(--red);font-weight:700}
+.balance-neutral {color:var(--muted);font-weight:700}
+.badge {
+  padding:5px 9px;border-radius:20px;
+  font-size:11px;font-weight:700;
+  background:#e0f2fe;color:#075985;
+}
+.payment-item {
+  padding:14px 0;border-bottom:1px solid var(--border);
+}
+.payment-item:last-child {border:0}
+.payment-item strong {font-size:14px}
+.payment-item p {font-size:12px;color:var(--muted);margin:6px 0}
+.actions {display:flex;gap:8px;flex-wrap:wrap}
+.notice {
+  padding:12px 14px;
+  border-radius:9px;
+  background:#eff6ff;color:#1e40af;
+  font-size:13px;line-height:1.5;
+  margin-bottom:16px;
+}
+.danger-notice {
+  background:#fff7ed;color:#9a3412;
+}
+hr {border:0;border-top:1px solid var(--border);margin:20px 0}
+.overlay {
+  display:none;position:fixed;inset:0;
+  background:#0007;z-index:15;
+}
+.overlay.show {display:block}
+@media(max-width:1000px) {
+  .cards {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .grid-two {grid-template-columns:1fr}
+}
+@media(max-width:700px) {
+  .sidebar {transform:translateX(-100%)}
+  .sidebar.open {transform:translateX(0)}
+  .main {margin-left:0;width:100%;padding:18px 14px 35px}
+  .menu-btn {display:block}
+  .topbar {justify-content:flex-start}
+  .topbar h1 {font-size:20px}
+  .cards {gap:10px}
+  .card {padding:15px}
+  .stat-value {font-size:21px}
+  .form-grid {grid-template-columns:1fr}
+  .sidebar-footer {position:static;margin:30px 10px 0}
+}
+</style>
+</head>
+<body>
+
+<div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      🏔️ PURULIA TRIP
+      <small>Expense Management</small>
+    </div>
+
+    <div class="nav-label">Main Menu</div>
+    <button class="nav-btn active" data-page="dashboard">📊 Dashboard</button>
+    <button class="nav-btn" data-page="add-expense">➕ Add Expense</button>
+    <button class="nav-btn" data-page="expenses">🧾 All Expenses</button>
+    <button class="nav-btn" data-page="members">👥 Members</button>
+    <button class="nav-btn" data-page="settlement">💸 Settle Up / UPI</button>
+
+    <div class="nav-label">Manage</div>
+    <button class="nav-btn" data-page="settings">⚙️ Settings</button>
+
+    <div class="sidebar-footer">
+      Purulia Trip Expense Tracker<br>
+      Your trip, your expenses.
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <button class="menu-btn" onclick="toggleSidebar()">☰</button>
+      <div>
+        <h1 id="pageTitle">Dashboard</h1>
+        <p>Manage your trip expenses easily</p>
+      </div>
+      <span class="badge">PURULIA TRIP</span>
+    </div>
+
+    <!-- DASHBOARD -->
+    <section class="page active" id="dashboard">
+      <div class="cards">
+        <div class="card">
+          <div class="stat-icon">💰</div>
+          <p class="stat-value" id="dashTotal">₹0</p>
+          <div class="stat-label">Total Expenses</div>
+        </div>
+        <div class="card">
+          <div class="stat-icon">👥</div>
+          <p class="stat-value" id="dashMembers">0</p>
+          <div class="stat-label">Total Members</div>
+        </div>
+        <div class="card">
+          <div class="stat-icon">🎯</div>
+          <p class="stat-value" id="dashBudget">₹6,000</p>
+          <div class="stat-label">Total Budget</div>
+        </div>
+        <div class="card">
+          <div class="stat-icon">🧾</div>
+          <p class="stat-value" id="dashCount">0</p>
+          <div class="stat-label">Transactions</div>
+        </div>
+      </div>
+
+      <div class="grid-two">
+        <div class="card">
+          <h3 class="section-title">Budget Overview</h3>
+          <div style="display:flex;justify-content:space-between;gap:10px">
+            <span class="muted">Amount spent</span>
+            <strong id="budgetSpent">₹0</strong>
+          </div>
+          <div class="progress">
+            <div class="progress-bar" id="budgetProgress"></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;gap:10px">
+            <span class="muted">Remaining</span>
+            <strong id="budgetRemaining">₹6,000</strong>
+          </div>
+          <hr>
+          <p class="muted">Budget usage: <strong id="budgetPercent">0%</strong></p>
+        </div>
+
+        <div class="card">
+          <h3 class="section-title">Quick Actions</h3>
+          <div style="display:grid;gap:10px">
+            <button class="btn" onclick="showPage('add-expense')">＋ Add New Expense</button>
+            <button class="btn btn-secondary" onclick="showPage('settlement')">💸 Settle Payments</button>
+            <button class="btn btn-secondary" onclick="showPage('members')">👥 View Members</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:18px">
+        <h3 class="section-title">Recent Expenses</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Description</th><th>Category</th><th>Paid By</th><th>Amount</th><th>Date</th></tr>
+            </thead>
+            <tbody id="recentExpenses"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ADD EXPENSE -->
+    <section class="page" id="add-expense">
+      <div class="card">
+        <h3 class="section-title">Add a New Expense</h3>
+        <div class="notice">Enter the person's name who paid the expense. The amount will be shared equally among all registered members.</div>
+        <form id="expenseForm">
+          <div class="form-grid">
+            <div class="field">
+              <label for="expenseDescription">Expense Description *</label>
+              <input id="expenseDescription" placeholder="e.g. Hotel booking" required>
+            </div>
+            <div class="field">
+              <label for="expenseAmount">Amount (₹) *</label>
+              <input id="expenseAmount" type="number" min="0.01" step="0.01" placeholder="e.g. 1500" required>
+            </div>
+            <div class="field">
+              <label for="expenseCategory">Category</label>
+              <select id="expenseCategory">
+                <option>Food</option>
+                <option>Hotel</option>
+                <option>Transport</option>
+                <option>Shopping</option>
+                <option>Tickets</option>
+                <option>Other</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="expensePayer">Who Paid? *</label>
+              <input id="expensePayer" list="memberOptions" placeholder="Enter payer's name" required>
+              <datalist id="memberOptions"></datalist>
+            </div>
+            <div class="field">
+              <label for="expenseUpi">Payer's UPI ID (optional)</label>
+              <input id="expenseUpi" placeholder="example@upi">
+            </div>
+            <div class="field">
+              <label for="expenseDate">Date *</label>
+              <input id="expenseDate" type="date" required>
+            </div>
+          </div>
+          <button class="btn" type="submit">Save Expense</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ALL EXPENSES -->
+    <section class="page" id="expenses">
+      <div class="card">
+        <h3 class="section-title">All Expenses</h3>
+        <div class="actions" style="margin-bottom:15px">
+          <button class="btn btn-secondary btn-small" onclick="exportExpenses()">⬇ Export Expenses CSV</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Description</th><th>Category</th><th>Paid By</th><th>Amount</th><th>Date</th><th>Action</th></tr>
+            </thead>
+            <tbody id="allExpenses"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- MEMBERS -->
+    <section class="page" id="members">
+      <div class="grid-two">
+        <div class="card">
+          <h3 class="section-title">Trip Members</h3>
+          <div id="memberList"></div>
+        </div>
+        <div class="card">
+          <h3 class="section-title">Add New Member</h3>
+          <form id="memberForm">
+            <div class="field">
+              <label for="memberName">Full Name *</label>
+              <input id="memberName" placeholder="Enter member name" required>
+            </div>
+            <div class="field">
+              <label for="memberUpi">UPI ID</label>
+              <input id="memberUpi" placeholder="example@upi">
+            </div>
+            <button class="btn" type="submit">Add Member</button>
+          </form>
+          <hr>
+          <p class="muted">Members are automatically included in the equal expense split. Add a UPI ID to enable payment links.</p>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:18px">
+        <h3 class="section-title">Individual Expense Summary</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Member</th><th>Total Paid</th><th>Equal Share</th><th>Net Balance</th></tr>
+            </thead>
+            <tbody id="memberSummary"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SETTLEMENT -->
+    <section class="page" id="settlement">
+      <div class="grid-two">
+        <div class="card">
+          <h3 class="section-title">Who Should Pay Whom?</h3>
+          <div class="notice">Suggested transfers are calculated from total expenses, equal shares, and recorded payments.</div>
+          <div id="settlementList"></div>
+        </div>
+
+        <div class="card">
+          <h3 class="section-title">Pay Each Other</h3>
+          <form id="paymentForm">
+            <div class="field">
+              <label for="paymentFrom">From (Payer) *</label>
+              <select id="paymentFrom" required></select>
+            </div>
+            <div class="field">
+              <label for="paymentTo">To (Receiver) *</label>
+              <select id="paymentTo" required></select>
+            </div>
+            <div class="field">
+              <label for="paymentAmount">Amount (₹) *</label>
+              <input id="paymentAmount" type="number" min="0.01" step="0.01" required placeholder="Enter amount">
+            </div>
+            <div class="field">
+              <label for="paymentNote">Note</label>
+              <input id="paymentNote" placeholder="e.g. Hotel settlement">
+            </div>
+            <button class="btn" type="submit">Generate UPI Payment Link</button>
+          </form>
+          <p class="muted" style="margin-top:12px">The UPI link opens a compatible UPI app. Complete the payment there, then return and record it as paid.</p>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:18px">
+        <h3 class="section-title">Payment History</h3>
+        <div class="actions" style="margin-bottom:15px">
+          <button class="btn btn-secondary btn-small" onclick="exportPayments()">⬇ Export Payments CSV</button>
+        </div>
+        <div id="paymentHistory"></div>
+      </div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section class="page" id="settings">
+      <div class="card">
+        <h3 class="section-title">Trip Settings</h3>
+        <form id="budgetForm">
+          <div class="field" style="max-width:350px">
+            <label for="budgetInput">Total Trip Budget (₹)</label>
+            <input id="budgetInput" type="number" min="0" step="0.01" required>
+          </div>
+          <button class="btn" type="submit">Update Budget</button>
+        </form>
+        <hr>
+        <h3 class="section-title">Data Management</h3>
+        <p class="muted">Your information is saved in this browser on this device.</p>
+        <div class="actions">
+          <button class="btn btn-secondary" onclick="exportBackup()">Download Full Backup</button>
+          <button class="btn btn-danger" onclick="resetData()">Reset All Data</button>
+        </div>
+        <div class="notice danger-notice" style="margin-top:18px">
+          Resetting data permanently deletes expenses, payments, and member changes saved in this browser. Download a backup first if you need one.
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script>
+const STORAGE_KEY = "purulia_trip_tracker_v4";
+
+const DEFAULT_MEMBERS = [
+  {name:"Sourav Ghosh", upi:"8343904144-2@ybl"},
+  {name:"Kiran Das", upi:"kirandas282@oksbi"}
+];
+
+function loadData() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (saved && Array.isArray(saved.members) &&
+        Array.isArray(saved.expenses) && Array.isArray(saved.payments)) {
+      return {
+        budget: Number(saved.budget) || 6000,
+        members: saved.members,
+        expenses: saved.expenses,
+        payments: saved.payments
+      };
+    }
+  } catch(e) {}
+  return {
+    budget:6000,
+    members:DEFAULT_MEMBERS.map(m=>({...m})),
+    expenses:[],
+    payments:[]
+  };
+}
+
+let data = loadData();
+
+function save() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+}
+
+function money(value) {
+  return "₹" + Number(value || 0).toLocaleString("en-IN", {
+    minimumFractionDigits:2,
+    maximumFractionDigits:2
+  });
+}
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  })[char]);
+}
+
+function today() {
+  const d = new Date();
+  const offset = d.getTimezoneOffset();
+  return new Date(d.getTime()-offset*60000).toISOString().slice(0,10);
+}
+
+function findMember(name) {
+  return data.members.find(m => m.name.toLowerCase() === name.trim().toLowerCase());
+}
+
+function addOrUpdateMember(name, upi="") {
+  name = name.trim();
+  if (!name) return null;
+
+  let member = findMember(name);
+  if (member) {
+    if (upi.trim()) member.upi = upi.trim();
+  } else {
+    member = {name, upi:upi.trim()};
+    data.members.push(member);
+  }
+  return member;
+}
+
+function validateUpi(upi) {
+  if (!upi) return true;
+  return /^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+$/.test(upi);
+}
+
+function getTotals() {
+  const total = data.expenses.reduce((sum,e)=>sum+Number(e.amount),0);
+  const paid = {};
+  const net = {};
+  data.members.forEach(m=>{
+    paid[m.name]=0;
+    net[m.name]=0;
+  });
+
+  data.expenses.forEach(e=>{
+    paid[e.payer] = (paid[e.payer] || 0) + Number(e.amount);
+  });
+
+  const count = data.members.length;
+  if (count > 0) {
+    // Work in paise to avoid floating point rounding differences.
+    const totalPaise = Math.round(total * 100);
+    const baseShare = Math.floor(totalPaise / count);
+    const remainder = totalPaise % count;
+
+    data.members.forEach((m,index)=>{
+      const sharePaise = baseShare + (index < remainder ? 1 : 0);
+      net[m.name] = Math.round((paid[m.name] || 0) * 100) - sharePaise;
+    });
+  }
+
+  // A recorded payment reduces the sender's debt and the receiver's credit.
+  data.payments.forEach(p=>{
+    const amount = Math.round(Number(p.amount) * 100);
+    net[p.from] = (net[p.from] || 0) + amount;
+    net[p.to] = (net[p.to] || 0) - amount;
+  });
+
+  return {total,paid,net};
+}
+
+function formatBalance(paise) {
+  return money(Math.abs(paise || 0) / 100);
+}
+
+function showPage(pageId) {
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  document.querySelectorAll(".nav-btn").forEach(b=>b.classList.remove("active"));
+
+  document.getElementById(pageId).classList.add("active");
+  const button = document.querySelector(`[data-page="${pageId}"]`);
+  if (button) button.classList.add("active");
+
+  const titles = {
+    dashboard:"Dashboard",
+    "add-expense":"Add Expense",
+    expenses:"All Expenses",
+    members:"Trip Members",
+    settlement:"Settle Up / UPI",
+    settings:"Settings"
+  };
+  document.getElementById("pageTitle").textContent = titles[pageId] || "Dashboard";
+
+  if (window.innerWidth <= 700) {
+    document.getElementById("sidebar").classList.remove("open");
+    document.getElementById("overlay").classList.remove("show");
+  }
+  render();
+}
+
+document.querySelectorAll(".nav-btn").forEach(btn=>{
+  btn.addEventListener("click",()=>showPage(btn.dataset.page));
+});
+
+function toggleSidebar() {
+  document.getElementById("sidebar").classList.toggle("open");
+  document.getElementById("overlay").classList.toggle("show");
+}
+
+function renderDashboard() {
+  const {total} = getTotals();
+  const remaining = data.budget - total;
+  const percent = data.budget > 0 ? (total/data.budget)*100 : 0;
+
+  document.getElementById("dashTotal").textContent = money(total);
+  document.getElementById("dashMembers").textContent = data.members.length;
+  document.getElementById("dashBudget").textContent = money(data.budget);
+  document.getElementById("dashCount").textContent = data.expenses.length;
+
+  document.getElementById("budgetSpent").textContent = money(total);
+  document.getElementById("budgetRemaining").textContent = money(remaining);
+  document.getElementById("budgetPercent").textContent = percent.toFixed(1)+"%";
+  document.getElementById("budgetProgress").style.width = Math.min(percent,100)+"%";
+
+  const recent = [...data.expenses].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5);
+  document.getElementById("recentExpenses").innerHTML = recent.length
+    ? recent.map(e=>`
+      <tr>
+        <td>${escapeHTML(e.description)}</td>
+        <td>${escapeHTML(e.category)}</td>
+        <td>${escapeHTML(e.payer)}</td>
+        <td><strong>${money(e.amount)}</strong></td>
+        <td>${escapeHTML(e.date)}</td>
+      </tr>`).join("")
+    : `<tr><td colspan="5" class="empty">No expenses added yet.</td></tr>`;
+}
+
+function renderExpenses() {
+  const list = [...data.expenses].sort((a,b)=>b.date.localeCompare(a.date));
+  document.getElementById("allExpenses").innerHTML = list.length
+    ? list.map(e=>`
+      <tr>
+        <td>${escapeHTML(e.description)}</td>
+        <td>${escapeHTML(e.category)}</td>
+        <td>${escapeHTML(e.payer)}</td>
+        <td><strong>${money(e.amount)}</strong></td>
+        <td>${escapeHTML(e.date)}</td>
+        <td><button class="btn btn-danger btn-small" onclick="deleteExpense('${e.id}')">Delete</button></td>
+      </tr>`).join("")
+    : `<tr><td colspan="6" class="empty">No expenses recorded.</td></tr>`;
+}
+
+function renderMembers() {
+  const {paid,net,total} = getTotals();
+  document.getElementById("memberList").innerHTML = data.members.length
+    ? data.members.map(m=>`
+      <div class="member-card">
+        <div>
+          <div class="member-name">${escapeHTML(m.name)}</div>
+          <div class="member-upi">${m.upi ? escapeHTML(m.upi) : "No UPI ID added"}</div>
+        </div>
+        <div class="actions">
+          <button class="btn btn-secondary btn-small" onclick="editMember('${encodeURIComponent(m.name)}')">Edit</button>
+          <button class="btn btn-danger btn-small" onclick="deleteMember('${encodeURIComponent(m.name)}')">Remove</button>
+        </div>
+      </div>`).join("")
+    : `<div class="empty">No members added.</div>`;
+
+  const share = data.members.length ? total / data.members.length : 0;
+  document.getElementById("memberSummary").innerHTML = data.members.length
+    ? data.members.map(m=>{
+      const balance = net[m.name] || 0;
+      let cls = "balance-neutral";
+      let label = "Settled";
+      if (balance > 0) {cls="balance-positive";label="Should receive";}
+      if (balance < 0) {cls="balance-negative";label="Should pay";}
+      return `<tr>
+        <td>${escapeHTML(m.name)}</td>
+        <td>${money(paid[m.name] || 0)}</td>
+        <td>${money(share)}</td>
+        <td><span class="${cls}">${label}: ${formatBalance(balance)}</span></td>
+      </tr>`;
+    }).join("")
+    : `<tr><td colspan="4" class="empty">No members added.</td></tr>`;
+
+  const datalist = document.getElementById("memberOptions");
+  datalist.innerHTML = data.members.map(m=>
+    `<option value="${escapeHTML(m.name)}"></option>`
+  ).join("");
+}
+
+function getSuggestedTransfers() {
+  const {net} = getTotals();
+  const debtors = data.members
+    .filter(m=>(net[m.name] || 0) < 0)
+    .map(m=>({name:m.name,amount:-(net[m.name] || 0)}));
+
+  const creditors = data.members
+    .filter(m=>(net[m.name] || 0) > 0)
+    .map(m=>({name:m.name,amount:net[m.name] || 0}));
+
+  const transfers = [];
+  let i=0,j=0;
+
+  while(i<debtors.length && j<creditors.length) {
+    const amount = Math.min(debtors[i].amount,creditors[j].amount);
+    if(amount>0) {
+      transfers.push({
+        from:debtors[i].name,
+        to:creditors[j].name,
+        amount
+      });
+    }
+    debtors[i].amount-=amount;
+    creditors[j].amount-=amount;
+    if(debtors[i].amount===0)i++;
+    if(creditors[j].amount===0)j++;
+  }
+  return transfers;
+}
+
+function renderSettlement() {
+  const transfers = getSuggestedTransfers();
+  const box = document.getElementById("settlementList");
+
+  box.innerHTML = transfers.length
+    ? transfers.map(t=>{
+      const receiver = findMember(t.to);
+      const upi = receiver?.upi || "";
+      return `
+        <div class="payment-item">
+          <strong>${escapeHTML(t.from)} → ${escapeHTML(t.to)}</strong>
+          <p>Suggested amount: <strong>${formatBalance(t.amount)}</strong></p>
+          <div class="actions">
+            ${upi ? `<button class="btn btn-green btn-small" onclick="quickPay('${encodeURIComponent(t.from)}','${encodeURIComponent(t.to)}',${t.amount})">Pay via UPI</button>` : `<span class="muted">Receiver has no UPI ID</span>`}
+            <button class="btn btn-secondary btn-small" onclick="fillPayment('${encodeURIComponent(t.from)}','${encodeURIComponent(t.to)}',${t.amount})">Record payment</button>
+          </div>
+        </div>`;
+    }).join("")
+    : `<div class="empty">No outstanding settlements. Everyone is settled up! 🎉</div>`;
+
+  const from = document.getElementById("paymentFrom");
+  const to = document.getElementById("paymentTo");
+  const oldFrom = from.value;
+  const oldTo = to.value;
+
+  const options = `<option value="">Select member</option>` +
+    data.members.map(m=>`<option value="${escapeHTML(m.name)}">${escapeHTML(m.name)}</option>`).join("");
+
+  from.innerHTML = options;
+  to.innerHTML = options;
+
+  if(data.members.some(m=>m.name===oldFrom)) from.value=oldFrom;
+  if(data.members.some(m=>m.name===oldTo)) to.value=oldTo;
+
+  document.getElementById("paymentHistory").innerHTML = data.payments.length
+    ? [...data.payments].reverse().map(p=>`
+      <div class="payment-item">
+        <strong>${escapeHTML(p.from)} → ${escapeHTML(p.to)}</strong>
+        <p>${money(p.amount)} · ${escapeHTML(p.date)} · ${escapeHTML(p.note || "Trip settlement")}</p>
+        <div class="actions">
+          <span class="badge">Recorded as paid</span>
+          <button class="btn btn-danger btn-small" onclick="deletePayment('${p.id}')">Undo record</button>
+        </div>
+      </div>`).join("")
+    : `<div class="empty">No payments recorded yet.</div>`;
+}
+
+function render() {
+  renderDashboard();
+  renderExpenses();
+  renderMembers();
+  renderSettlement();
+  document.getElementById("budgetInput").value = data.budget;
+}
+
+document.getElementById("expenseForm").addEventListener("submit",e=>{
+  e.preventDefault();
+
+  const description = document.getElementById("expenseDescription").value.trim();
+  const amount = Number(document.getElementById("expenseAmount").value);
+  const category = document.getElementById("expenseCategory").value;
+  const payer = document.getElementById("expensePayer").value.trim();
+  const upi = document.getElementById("expenseUpi").value.trim();
+  const date = document.getElementById("expenseDate").value;
+
+  if(!description || !payer || !date || !Number.isFinite(amount) || amount<=0) {
+    alert("Please enter valid expense details.");
+    return;
+  }
+  if(!validateUpi(upi)) {
+    alert("Please enter a valid UPI ID.");
+    return;
+  }
+
+  addOrUpdateMember(payer,upi);
+  data.expenses.push({
+    id:crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
+    description,amount,category,payer,date
+  });
+
+  save();
+  e.target.reset();
+  document.getElementById("expenseDate").value=today();
+  render();
+  alert("Expense added successfully!");
+  showPage("expenses");
+});
+
+document.getElementById("memberForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const name=document.getElementById("memberName").value.trim();
+  const upi=document.getElementById("memberUpi").value.trim();
+
+  if(!name) return;
+  if(!validateUpi(upi)) {
+    alert("Please enter a valid UPI ID.");
+    return;
+  }
+  if(findMember(name)) {
+    alert("This member already exists. Use Edit to update their UPI ID.");
+    return;
+  }
+  addOrUpdateMember(name,upi);
+  save();
+  e.target.reset();
+  render();
+  alert("Member added successfully!");
+});
+
+function editMember(encodedName) {
+  const name=decodeURIComponent(encodedName);
+  const member=findMember(name);
+  if(!member)return;
+  const newName=prompt("Edit member name:",member.name);
+  if(newName===null)return;
+  const trimmed=newName.trim();
+  if(!trimmed)return alert("Name cannot be empty.");
+
+  const existing=findMember(trimmed);
+  if(existing && existing!==member) return alert("A member with this name already exists.");
+
+  const newUpi=prompt("Edit UPI ID:",member.upi || "");
+  if(newUpi===null)return;
+  if(!validateUpi(newUpi.trim()))return alert("Invalid UPI ID.");
+
+  const oldName=member.name;
+  member.name=trimmed;
+  member.upi=newUpi.trim();
+
+  data.expenses.forEach(e=>{if(e.payer===oldName)e.payer=trimmed;});
+  data.payments.forEach(p=>{
+    if(p.from===oldName)p.from=trimmed;
+    if(p.to===oldName)p.to=trimmed;
+  });
+
+  save();render();
+}
+
+function deleteMember(encodedName) {
+  const name=decodeURIComponent(encodedName);
+  if(data.expenses.some(e=>e.payer===name)) {
+    return alert("This member has expense records. You cannot remove them until those expenses are deleted.");
+  }
+  if(data.payments.some(p=>p.from===name || p.to===name)) {
+    return alert("This member has payment records. Undo those records before removing the member.");
+  }
+  if(data.members.length<=1)return alert("At least one member must remain.");
+  if(!confirm("Remove "+name+" from the trip?"))return;
+  data.members=data.members.filter(m=>m.name!==name);
+  save();render();
+}
+
+function deleteExpense(id) {
+  if(!confirm("Delete this expense? All shares and settlement calculations will be updated."))return;
+  data.expenses=data.expenses.filter(e=>e.id!==id);
+  save();render();
+}
+
+function deletePayment(id) {
+  if(!confirm("Undo this recorded payment? The outstanding balances will be recalculated."))return;
+  data.payments=data.payments.filter(p=>p.id!==id);
+  save();render();
+}
+
+function fillPayment(from,to,amount) {
+  document.getElementById("paymentFrom").value=decodeURIComponent(from);
+  document.getElementById("paymentTo").value=decodeURIComponent(to);
+  document.getElementById("paymentAmount").value=(amount/100).toFixed(2);
+  document.getElementById("paymentNote").value="Trip settlement";
+  document.getElementById("paymentAmount").focus();
+}
+
+
+function quickPay(from, to, amountPaise) {
+  const sender = decodeURIComponent(from);
+  const receiver = decodeURIComponent(to);
+  const member = findMember(receiver);
+
+  if (!member || !member.upi) {
+    alert("The receiver does not have a UPI ID.");
+    return;
+  }
+
+  const amount = (amountPaise / 100).toFixed(2);
+
+  const params = new URLSearchParams({
+    pa: member.upi,
+    pn: receiver,
+    am: amount,
+    cu: "INR",
+    tn: "Purulia trip settlement from " + sender
+  });
+
+  const upiUrl = "upi://pay?" + params.toString();
+
+  // Redirect to the installed UPI payment app
+  window.location.assign(upiUrl);
+}
+
+
+document.getElementById("paymentForm").addEventListener("submit",e=>{
+  e.preventDefault();
+
+  const from=document.getElementById("paymentFrom").value;
+  const to=document.getElementById("paymentTo").value;
+  const amount=Number(document.getElementById("paymentAmount").value);
+  const note=document.getElementById("paymentNote").value.trim();
+
+  if(!from || !to || from===to || !Number.isFinite(amount) || amount<=0) {
+    alert("Please select two different members and enter a valid amount.");
+    return;
+  }
+
+  const receiver=findMember(to);
+  if(!receiver || !receiver.upi) {
+    alert("The receiver does not have a UPI ID. Add their UPI ID in Members first.");
+    return;
+  }
+
+  const url="upi://pay?"+new URLSearchParams({
+    pa:receiver.upi,
+    pn:to,
+    am:amount.toFixed(2),
+    cu:"INR",
+    tn:note || "Purulia trip settlement"
+  }).toString();
+
+  window.location.href=url;
+
+  // The user must return after completing the UPI transfer
+  // and manually record the payment.
+  setTimeout(()=>{
+    if(confirm("Did you complete the UPI payment successfully? Only confirm if your UPI app shows the payment as successful.")) {
+      recordPayment(from,to,amount,note);
+    }
+  },1200);
+});
+
+function recordPayment(from,to,amount,note) {
+  const {net}=getTotals();
+  const amountPaise=Math.round(amount*100);
+
+  if((net[from] || 0)>=0 || (net[to] || 0)<=0) {
+    alert("This payment does not match the current suggested settlement direction. Refresh the settlement details.");
+    return;
+  }
+
+  const maxAmount=Math.min(-(net[from] || 0),net[to] || 0);
+  if(amountPaise>maxAmount) {
+    alert("The amount is higher than the current outstanding settlement ("+formatBalance(maxAmount)+").");
+    return;
+  }
+
+  data.payments.push({
+    id:crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
+    from,to,amount:amountPaise/100,
+    note:note || "Trip settlement",
+    date:today()
+  });
+
+  save();render();
+  alert("Payment record saved. This is a manual record and is not independently verified by your bank.");
+}
+
+document.getElementById("budgetForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const amount=Number(document.getElementById("budgetInput").value);
+  if(!Number.isFinite(amount)||amount<0)return alert("Enter a valid budget.");
+  data.budget=amount;
+  save();render();
+  alert("Budget updated.");
+});
+
+function csvDownload(filename,rows) {
+  const csv=rows.map(row=>row.map(value=>{
+    let text=String(value ?? "");
+    if(/^[=+\-@]/.test(text)) text="'"+text;
+    return '"'+text.replace(/"/g,'""')+'"';
+  }).join(",")).join("\n");
+
+  const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8;"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;a.download=filename;a.click();
+  URL.revokeObjectURL(url);
+}
+
+function exportExpenses() {
+  const rows=[
+    ["Description","Category","Paid By","Amount","Date"],
+    ...data.expenses.map(e=>[e.description,e.category,e.payer,e.amount,e.date])
+  ];
+  csvDownload("purulia-expenses.csv",rows);
+}
+
+function exportPayments() {
+  const rows=[
+    ["From","To","Amount","Note","Date"],
+    ...data.payments.map(p=>[p.from,p.to,p.amount,p.note,p.date])
+  ];
+  csvDownload("purulia-payments.csv",rows);
+}
+
+function exportBackup() {
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;a.download="purulia-trip-backup.json";a.click();
+  URL.revokeObjectURL(url);
+}
+
+function resetData() {
+  if(!confirm("Are you sure? This will permanently delete all saved expenses, payments, members, and settings in this browser."))return;
+  if(!confirm("Final confirmation: reset all trip data?"))return;
+  data={
+    budget:6000,
+    members:DEFAULT_MEMBERS.map(m=>({...m})),
+    expenses:[],
+    payments:[]
+  };
+  save();render();
+  alert("Trip data has been reset.");
+}
+
+document.getElementById("expenseDate").value=today();
+save();
+render();
+</script>
+</body>
+</html>
